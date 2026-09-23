@@ -1,7 +1,26 @@
 {
-    "models":[
-        {
-            "5.2.24":"https://drive.google.com/file/d/1vmP1lAV8sq42PasvsIsFDCpbY-5_F6L3/view?usp=drive_link"
-        }
+  "schemaVersion": 1,
+  "app": {
+    "releases": [
+      {
+        "version": "0.1.18",
+        "date": "2026-09-23",
+        "notes": "Import Hadith: editable preview, import into an open file, downloadable models.",
+        "downloadUrl": ""
+      }
     ]
+  },
+  "models": [
+    {
+      "id": "model_v5.2_24000",
+      "name": "Hadith NER v5.2 (24000 steps)",
+      "version": "5.2.24",
+      "date": "2026-09-23",
+      "url": "https://drive.google.com/file/d/1vmP1lAV8sq42PasvsIsFDCpbY-5_F6L3/view?usp=drive_link",
+      "sizeBytes": 42809528,
+      "sha256": "44671bc60417a817f4d445d25e07e49cfaa627e31514cf118f5afc41e233eaf9",
+      "minAppVersion": "0.1.18",
+      "notes": ""
+    }
+  ]
 }
