@@ -22,5 +22,55 @@
       "minAppVersion": "0.1.18",
       "notes": ""
     }
-  ]
+  ],
+  "datasets": {
+    "narrators": {
+      "versions": [
+        {
+          "version": 1,
+          "schemaVersion": 1,
+          "minAppVersion": "0.2.0",
+          "date": "2026-11-30",
+          "notes": "",
+          "snapshot": {
+            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/narrators-v1/narrators-v1.mtpack",
+            "sizeBytes": 2570219,
+            "sha256": "441297f833fd0757446b4fe8b09cf0711e1c89b8067b87c9acf4b36c3f01911b"
+          }
+        }
+      ]
+    },
+    "corpus-gk": {
+      "versions": [
+        {
+          "version": 1,
+          "schemaVersion": 1,
+          "minAppVersion": "0.2.0",
+          "date": "2026-11-30",
+          "notes": "",
+          "snapshot": {
+            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/corpus-gk-v1/corpus-gk-v1.mtpack",
+            "sizeBytes": 83821711,
+            "sha256": "71ec7f682398087995b907b82200665c6b66a9f2a89f2cc7777524936cc2cd62"
+          }
+        }
+      ]
+    },
+    "ner-model": {
+      "versions": [
+        {
+          "version": 1,
+          "schemaVersion": 1,
+          "minAppVersion": "0.2.0",
+          "date": "2026-11-30",
+          "notes": "Model v5.2",
+          "snapshot": {
+            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/ner-model-v1/ner-model-v1.mtpack",
+            "sizeBytes": 45716208,
+            "sha256": "a36f65c98fa11ce07702b25c8508ba5b70c531f3a9f0e796f428695be543ebbc"
+          }
+        }
+      ]
+    }
+  }
 }
