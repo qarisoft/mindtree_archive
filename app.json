@@ -8,11 +8,11 @@
         "notes": "Import Hadith: editable preview, import into an open file, downloadable models.",
         "downloadUrl": ""
       },
-            {
+      {
         "version": "0.2.0",
-        "date": "2026-11-30",
-        "notes": "encrypted data packs, Download cluster data packs, models pack",
-        "downloadUrl": ""
+        "date": "2026-12-03",
+        "notes": "release 0.2.0",
+        "downloadUrl": "https://github.com/qarisoft/mindtree_archive/releases/download/app-v0.2.0/IsnadTree-Setup-0.2.0.exe"
       }
     ]
   },
