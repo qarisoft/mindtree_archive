@@ -54,3 +54,16 @@ Add an entry to `app.releases` (any order; the highest `version` wins):
 
 Users on an older version see "MindTree 0.2.0 is available" with the
 notes and a **Download** button that opens `downloadUrl` in their browser.
+
+## Publishing packs
+
+Put the packer's output in `packs/<dataset>/`, then:
+
+```
+node publish.mjs                          # dry run
+node publish.mjs --yes --notes "..."      # release, update app.json, commit, push
+```
+
+It also finishes releases left as drafts or missing files, and pushes only
+after every download URL answers. Add `--app` to publish the installers in
+`packs/app/` too. A published file is never replaced.
