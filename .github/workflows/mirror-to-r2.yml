@@ -1,0 +1,32 @@
+name: Mirror releases to R2
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency: mirror-to-r2
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+    steps:
+      - run: sudo apt-get update && sudo apt-get install -y rclone
+
+      # Release tag <name>-v<version> goes to <name>/ in the bucket.
+      - name: Copy every release asset
+        run: |
+          set -euo pipefail
+          tags=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName')
+          for tag in $tags; do
+            folder=$(echo "$tag" | sed -E 's/-v[0-9][0-9.]*$//')
+            rm -rf dl && mkdir dl
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir dl
+            rclone copy dl "r2:mindtree/$folder" --immutable --s3-no-check-bucket -v
+          done
