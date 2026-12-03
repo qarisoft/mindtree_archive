@@ -13,7 +13,9 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, openSync, readFileSync, readSync, closeSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { request } from 'node:https'
 import { dirname, join } from 'node:path'
+import { Transform, pipeline } from 'node:stream'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -181,8 +183,90 @@ function releasePlan(item) {
   return { item, create: !release, upload, publish: Boolean(release?.isDraft) }
 }
 
-function publishRelease({ item, create, upload, publish }) {
-  const paths = upload.map((f) => f.path)
+const MB = 1024 * 1024
+const size = (bytes) => `${(bytes / MB).toFixed(1)} MB`
+const duration = (seconds) => {
+  const s = Math.round(seconds)
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** Prints sent/remaining size and speed for one file, and what is left of the whole run. */
+function progressPrinter(name, total, totals) {
+  const samples = [{ time: Date.now(), sent: 0 }]
+  let sent = 0
+  const print = () => {
+    const now = Date.now()
+    samples.push({ time: now, sent })
+    // Speed over the last 5 seconds, so it follows the line instead of the average.
+    while (samples.length > 2 && now - samples[1].time >= 5000) samples.shift()
+    const speed = ((sent - samples[0].sent) * 1000) / Math.max(now - samples[0].time, 1)
+    const line = [
+      `  ${((sent / total) * 100 || 0).toFixed(1)}%`,
+      `${size(sent)} sent`,
+      `${size(total - sent)} left`,
+      `${(speed / MB).toFixed(2)} MB/s`,
+      `ETA ${speed ? duration((total - sent) / speed) : '--:--'}`,
+      `all files left ${size(totals.remaining - sent)}`,
+    ].join(' | ')
+    // A terminal gets one line rewritten in place; a log file gets a line per tick.
+    process.stdout.write(process.stdout.isTTY ? `\r\x1b[2K${line.slice(0, process.stdout.columns - 1)}` : `${line}\n`)
+  }
+  console.log(`  ${name} (${size(total)})`)
+  const timer = setInterval(print, process.stdout.isTTY ? 500 : 10000)
+  return {
+    add: (bytes) => (sent += bytes),
+    stop: () => {
+      clearInterval(timer)
+      if (process.stdout.isTTY) process.stdout.write('\r\x1b[2K')
+    },
+  }
+}
+
+/** Streams one file to a release (`gh release upload` reports no progress). */
+async function uploadAsset(releaseId, token, file, totals) {
+  const progress = progressPrinter(file.name, file.sizeBytes, totals)
+  const started = Date.now()
+  try {
+    await new Promise((resolve, reject) => {
+      const url = `https://uploads.github.com/repos/${REPO}/releases/${releaseId}/assets?name=${encodeURIComponent(file.name)}`
+      const upload = request(url, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: 'application/vnd.github+json',
+          'content-type': 'application/octet-stream',
+          'content-length': file.sizeBytes,
+          'user-agent': 'publish.mjs',
+        },
+      })
+      upload.on('error', reject)
+      upload.on('response', (response) => {
+        let body = ''
+        response.setEncoding('utf8')
+        response.on('data', (chunk) => (body += chunk))
+        response.on('error', reject)
+        response.on('end', () => {
+          if (response.statusCode === 201) resolve()
+          else reject(new Error(`${file.name}: upload failed, HTTP ${response.statusCode} ${body}`))
+        })
+      })
+      const count = new Transform({
+        transform(chunk, _encoding, done) {
+          progress.add(chunk.length)
+          done(null, chunk)
+        },
+      })
+      pipeline(createReadStream(file.path), count, upload, (error) => error && reject(error))
+    })
+  } finally {
+    progress.stop()
+  }
+  totals.remaining -= file.sizeBytes
+  const seconds = Math.max((Date.now() - started) / 1000, 0.001)
+  console.log(`  done in ${duration(seconds)} (${(file.sizeBytes / MB / seconds).toFixed(2)} MB/s)`)
+}
+
+async function publishRelease({ item, create, upload, publish }, totals) {
   const hashes = item.files.map((f) => `${f.name} sha256 ${f.sha256}`).join('\n')
   const show = (args) => execFileSync('gh', [...args, '--repo', REPO], { cwd: root, stdio: 'inherit' })
   if (create) {
@@ -190,7 +274,12 @@ function publishRelease({ item, create, upload, publish }) {
     const notes = [options.notes, hashes].filter(Boolean).join('\n\n')
     show(['release', 'create', item.tag, '--draft', '--title', item.title, '--notes', notes])
   }
-  if (paths.length) show(['release', 'upload', item.tag, ...paths])
+  if (upload.length) {
+    const { databaseId } = JSON.parse(run('gh', ['release', 'view', item.tag, '--repo', REPO, '--json', 'databaseId']))
+    const token = run('gh', ['auth', 'token']).trim()
+    console.log(`${item.tag}: uploading`)
+    for (const file of upload) await uploadAsset(databaseId, token, file, totals)
+  }
   if (create || publish) show(['release', 'edit', item.tag, '--draft=false'])
 }
 
@@ -225,7 +314,8 @@ async function main() {
   if (!plans.length && !changes.length && !unpushed && !dirty) return console.log('Everything is published.')
   if (!options.yes) return console.log('Dry run. Run again with --yes to do it.')
 
-  for (const plan of plans) publishRelease(plan)
+  const totals = { remaining: plans.flatMap((p) => p.upload).reduce((sum, f) => sum + f.sizeBytes, 0) }
+  for (const plan of plans) await publishRelease(plan, totals)
   // Installs read app.json as soon as it is pushed: every URL must answer first.
   for (const file of items.flatMap((item) => item.files)) await checkUrl(file)
 
