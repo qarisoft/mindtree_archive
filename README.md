@@ -10,6 +10,9 @@ https://raw.githubusercontent.com/qarisoft/mindtree_archive/refs/heads/main/app.
 Commit and push a change here and every MindTree install sees it on its
 next check. Nothing else needs to be deployed.
 
+`last_update` is the UTC time of the last release. `publish.mjs` and the
+app release workflow set it; set it yourself when you edit the file by hand.
+
 ## Adding a model
 
 Append an entry to `models`:

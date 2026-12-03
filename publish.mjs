@@ -319,7 +319,10 @@ async function main() {
   // Installs read app.json as soon as it is pushed: every URL must answer first.
   for (const file of items.flatMap((item) => item.files)) await checkUrl(file)
 
-  if (changes.length) writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`)
+  if (changes.length) {
+    catalog.last_update = new Date().toISOString()
+    writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`)
+  }
   if (run('git', ['status', '--porcelain', '--', 'app.json']).trim()) {
     const message = changes.length ? `Catalog: ${changes.join(', ')}` : 'Catalog: update app.json'
     run('git', ['commit', '-m', message, '--', 'app.json'])
