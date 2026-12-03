@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "last_update": "2026-12-03T21:41:40Z",
+  "last_update": "2026-12-03T22:59:26.598Z",
   "app": {
     "releases": [
       {
@@ -20,6 +20,12 @@
         "date": "2026-12-03",
         "notes": "release 0.2.1",
         "downloadUrl": "https://mindtree.qarisoft.com/app/IsnadTree-Setup-0.2.1.exe"
+      },
+      {
+        "version": "0.2.2",
+        "date": "2026-12-03",
+        "notes": "release 0.2.2",
+        "downloadUrl": "https://mindtree.qarisoft.com/app/IsnadTree-Setup-0.2.2.exe"
       }
     ]
   },
