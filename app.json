@@ -59,6 +59,23 @@
             "sizeBytes": 83821711,
             "sha256": "71ec7f682398087995b907b82200665c6b66a9f2a89f2cc7777524936cc2cd62"
           }
+        },
+        {
+          "version": 2,
+          "schemaVersion": 1,
+          "minAppVersion": "0.2.0",
+          "date": "2026-12-03",
+          "notes": "Printed volume and page",
+          "migration": {
+            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/corpus-gk-v2/corpus-gk-v1-v2.mtpack",
+            "sizeBytes": 46556640,
+            "sha256": "87b3da09f297f1c1093ca08f1b6fe63ee2d351b5ae673cf061a040a00b2dfc27"
+          },
+          "snapshot": {
+            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/corpus-gk-v2/corpus-gk-v2.mtpack",
+            "sizeBytes": 84468204,
+            "sha256": "2950be054bb0d38d1f7b6dd4e923cf76af8389b648ec0d24be65ec3de6bf2a29"
+          }
         }
       ]
     },
