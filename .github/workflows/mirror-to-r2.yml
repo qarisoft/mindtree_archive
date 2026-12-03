@@ -28,5 +28,5 @@ jobs:
             folder=$(echo "$tag" | sed -E 's/-v[0-9][0-9.]*$//')
             rm -rf dl && mkdir dl
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir dl
-            rclone copy dl "r2:mindtree/$folder" --immutable --s3-no-check-bucket -v
+            rclone copy dl "r2:mindtree/$folder" --ignore-existing --s3-no-check-bucket -v
           done

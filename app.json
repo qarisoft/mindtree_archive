@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "last_update": "2026-12-03T20:19:39Z",
+  "last_update": "2026-12-03T21:41:40Z",
   "app": {
     "releases": [
       {
@@ -13,13 +13,13 @@
         "version": "0.2.0",
         "date": "2026-12-03",
         "notes": "release 0.2.0",
-        "downloadUrl": "https://github.com/qarisoft/mindtree_archive/releases/download/app-v0.2.0/IsnadTree-Setup-0.2.0.exe"
+        "downloadUrl": "https://mindtree.qarisoft.com/app/IsnadTree-Setup-0.2.0.exe"
       },
       {
         "version": "0.2.1",
         "date": "2026-12-03",
         "notes": "release 0.2.1",
-        "downloadUrl": "https://github.com/qarisoft/mindtree_archive/releases/download/app-v0.2.1/IsnadTree-Setup-0.2.1.exe"
+        "downloadUrl": "https://mindtree.qarisoft.com/app/IsnadTree-Setup-0.2.1.exe"
       }
     ]
   },
@@ -46,7 +46,7 @@
           "date": "2026-11-30",
           "notes": "",
           "snapshot": {
-            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/narrators-v1/narrators-v1.mtpack",
+            "url": "https://mindtree.qarisoft.com/narrators/narrators-v1.mtpack",
             "sizeBytes": 2570219,
             "sha256": "441297f833fd0757446b4fe8b09cf0711e1c89b8067b87c9acf4b36c3f01911b"
           }
@@ -62,7 +62,7 @@
           "date": "2026-11-30",
           "notes": "",
           "snapshot": {
-            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/corpus-gk-v1/corpus-gk-v1.mtpack",
+            "url": "https://mindtree.qarisoft.com/corpus-gk/corpus-gk-v1.mtpack",
             "sizeBytes": 83821711,
             "sha256": "71ec7f682398087995b907b82200665c6b66a9f2a89f2cc7777524936cc2cd62"
           }
@@ -74,12 +74,12 @@
           "date": "2026-12-03",
           "notes": "Printed volume and page",
           "migration": {
-            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/corpus-gk-v2/corpus-gk-v1-v2.mtpack",
+            "url": "https://mindtree.qarisoft.com/corpus-gk/corpus-gk-v1-v2.mtpack",
             "sizeBytes": 46556640,
             "sha256": "87b3da09f297f1c1093ca08f1b6fe63ee2d351b5ae673cf061a040a00b2dfc27"
           },
           "snapshot": {
-            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/corpus-gk-v2/corpus-gk-v2.mtpack",
+            "url": "https://mindtree.qarisoft.com/corpus-gk/corpus-gk-v2.mtpack",
             "sizeBytes": 84468204,
             "sha256": "2950be054bb0d38d1f7b6dd4e923cf76af8389b648ec0d24be65ec3de6bf2a29"
           }
@@ -95,7 +95,7 @@
           "date": "2026-11-30",
           "notes": "Model v5.2",
           "snapshot": {
-            "url": "https://github.com/qarisoft/mindtree_archive/releases/download/ner-model-v1/ner-model-v1.mtpack",
+            "url": "https://mindtree.qarisoft.com/ner-model/ner-model-v1.mtpack",
             "sizeBytes": 45716208,
             "sha256": "a36f65c98fa11ce07702b25c8508ba5b70c531f3a9f0e796f428695be543ebbc"
           }
