@@ -18,7 +18,7 @@ jobs:
       RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT_2 }}
     steps:
       - run: sudo apt-get update && sudo apt-get install -y rclone
-      - run: echo "$RCLONE_CONFIG_R2_ACCESS_KEY_ID"
+      - run: echo $RCLONE_CONFIG_R2_ACCESS_KEY_ID
 
       # Release tag <name>-v<version> goes to <name>/ in the bucket.
       - name: Copy every release asset
