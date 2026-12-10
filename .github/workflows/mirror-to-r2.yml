@@ -1,4 +1,4 @@
-name: Mirror R2 from public URL
+name: Mirror R2 to R2
 on: workflow_dispatch
 
 permissions:
@@ -11,24 +11,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:
+      # OLD bucket (source)
+      RCLONE_CONFIG_SRC_TYPE: s3
+      RCLONE_CONFIG_SRC_PROVIDER: Cloudflare
+      RCLONE_CONFIG_SRC_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_SRC_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_SRC_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      # NEW bucket (destination)
       RCLONE_CONFIG_DST_TYPE: s3
       RCLONE_CONFIG_DST_PROVIDER: Cloudflare
       RCLONE_CONFIG_DST_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID_2 }}
       RCLONE_CONFIG_DST_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY_2 }}
       RCLONE_CONFIG_DST_ENDPOINT: ${{ secrets.R2_ENDPOINT_2 }}
     steps:
-      - uses: actions/checkout@v4
-
       - name: Install rclone
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
-      - name: Copy files from public URL to new R2
+      - name: Copy everything from old bucket to new bucket
         run: |
           set -euo pipefail
-          rclone copy ":http:" "dst:tree" \
-            --http-url "https://mindtree.qarisoft.com" \
-            --files-from files.txt \
+          rclone copy "src:mindtree" "dst:tree" \
             --ignore-existing \
             --s3-no-check-bucket \
-            --transfers 16 \
+            --transfers 32 --checkers 64 \
             --stats 30s -v
