@@ -1,4 +1,4 @@
-name: Mirror releases to R2
+name: Mirror R2 to R2
 on: workflow_dispatch
 
 permissions:
@@ -9,24 +9,29 @@ concurrency: mirror-to-r2
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     env:
-      GH_TOKEN: ${{ github.token }}
-      RCLONE_CONFIG_R2_TYPE: s3
-      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
-      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID_2 }}
-      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY_2 }}
-      RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.R2_ENDPOINT_2 }}
+      # OLD bucket (source)
+      RCLONE_CONFIG_SRC_TYPE: s3
+      RCLONE_CONFIG_SRC_PROVIDER: Cloudflare
+      RCLONE_CONFIG_SRC_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_SRC_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_SRC_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      # NEW bucket (destination)
+      RCLONE_CONFIG_DST_TYPE: s3
+      RCLONE_CONFIG_DST_PROVIDER: Cloudflare
+      RCLONE_CONFIG_DST_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID_2 }}
+      RCLONE_CONFIG_DST_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY_2 }}
+      RCLONE_CONFIG_DST_ENDPOINT: ${{ secrets.R2_ENDPOINT_2 }}
     steps:
-      - run: sudo apt-get update && sudo apt-get install -y rclone
+      - name: Install rclone
+        run: curl -fsSL https://rclone.org/install.sh | sudo bash
 
-      # Release tag <name>-v<version> goes to <name>/ in the bucket.
-      - name: Copy every release asset
+      - name: Copy everything from old bucket to new bucket
         run: |
           set -euo pipefail
-          tags=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 200 --json tagName --jq '.[].tagName')
-          for tag in $tags; do
-            folder=$(echo "$tag" | sed -E 's/-v[0-9][0-9.]*$//')
-            rm -rf dl && mkdir dl
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir dl
-            rclone copy dl "r2:tree/$folder" --ignore-existing --s3-no-check-bucket -v
-          done
+          rclone copy "src:OLD_BUCKET_NAME" "dst:tree" \
+            --ignore-existing \
+            --s3-no-check-bucket \
+            --transfers 32 --checkers 64 \
+            --stats 30s -v
