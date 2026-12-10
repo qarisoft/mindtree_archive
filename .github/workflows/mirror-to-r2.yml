@@ -22,7 +22,7 @@ jobs:
       RCLONE_CONFIG_DST_PROVIDER: Cloudflare
       RCLONE_CONFIG_DST_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID_2 }}
       RCLONE_CONFIG_DST_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY_2 }}
-      RCLONE_CONFIG_DST_ENDPOINT: ${{ secrets.R2_ENDPOINT_2 }}
+      RCLONE_CONFIG_DST_ENDPOINT: https://a8657ed4839ffbec59b47f661ab83216.r2.cloudflarestorage.com
     steps:
       - name: Install rclone
         run: curl -fsSL https://rclone.org/install.sh | sudo bash
@@ -35,3 +35,5 @@ jobs:
             --s3-no-check-bucket \
             --transfers 32 --checkers 64 \
             --stats 30s -v
+      - name: Verify
+        run: rclone check "src:mindtree" "dst:tree" --size-only --one-way --s3-no-check-bucket -v
